@@ -93,7 +93,8 @@ const PORQUE = {
   sem_caminho: 'Daqui não dá para falar com o Anki. Baixe o arquivo e importe nele.',
   falhou: 'Não deu para enviar agora. Tente de novo.',
 };
-const semAnki = (codigo) => PORQUE[codigo] ?? 'O Anki não respondeu. Ele precisa estar aberto, com o AnkiConnect instalado.';
+// No site aberto, o Safari e os navegadores do iPhone barram a conversa com o computador; Chrome e Edge perguntam.
+const semAnki = (codigo) => PORQUE[codigo] ?? `O Anki não respondeu. Ele precisa estar aberto, com o AnkiConnect instalado.${comServidor() ? '' : ' No celular e no Safari, use o arquivo.'}`;
 
 /** Os cartões que esperam o Anki, na aba Registros. Sem nenhum, a caixa fica vazia. */
 export function mostrarFila(caixa) {

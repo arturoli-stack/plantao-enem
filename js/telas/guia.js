@@ -69,7 +69,7 @@ const PARTES = {
     itens: () => [
       ['Criar flashcard', 'Aparece quando você erra, na visita, na ronda e na correção da prova. A IA lê a questão e a explicação e propõe a frente e o verso. Você muda o que quiser, ou pede outra versão. Onde a IA não está ligada, a proposta vem do essencial da questão.'],
       ['Enviar ao Anki', 'O cartão entra no baralho Plantão, na matéria dele, com o essencial embaixo da resposta. Cartão com a mesma frente não entra duas vezes.'],
-      ['Preparar o Anki, uma vez', 'No Anki do computador, abra Ferramentas, Complementos, Obter complementos, digite 2055492159 e reinicie o Anki. É o AnkiConnect, que recebe os cartões. No site aberto a todos, o Anki abre uma janela perguntando se pode: aceite.'],
+      ['Preparar o Anki, uma vez', 'No Anki do computador, abra Ferramentas, Complementos, Obter complementos, digite 2055492159 e reinicie o Anki. É o AnkiConnect, que recebe os cartões. No site aberto a todos, use o Chrome ou o Edge do computador e aceite quando o navegador e o Anki perguntarem; no Safari e no celular, use o arquivo.'],
       ['Anki fechado', 'O cartão espera em Mapa, na aba Registros. Dali você envia tudo de uma vez ou baixa um arquivo para importar no Anki, também no celular.'],
       ['Guardar no Plantão', 'O cartão fica aqui e volta como pergunta nas visitas daquele assunto, até você lembrar dele. Não tira vida: o erro já contou na questão.'],
     ],
