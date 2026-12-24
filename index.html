@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0e0f13">
+<title>Plantão</title>
+<meta name="claude:search" content="Plataforma de revisão para vestibular em que cada assunto de Biologia, Química, Física e Matemática é um organismo desenhado por código. Assuntos esquecidos perdem cor e forma; responder questões os recompõe. Tem ala de pacientes, visitas, ronda mista, prova cronometrada, caderno de erros, laboratórios interativos e curva de memória. Visual de prancha de atlas, com linhas do desenho até cada subtema, e um mapa dos 32 assuntos pelo peso no Enem. Também chamada de revisão espaçada ou banco de questões.">
+<script>
+// Se um arquivo do app não chega ou não roda, a tela diz isso em vez de ficar em "Abrindo" para sempre.
+addEventListener('error', (e) => {
+  const abrindo = document.getElementById('abrindo');
+  if (abrindo && e.target.localName !== 'link') abrindo.parentNode.innerHTML = '<div class="faixa"><h1>O Plantão não abriu</h1><p class="sec" style="margin-top:14px">Confira a conexão e recarregue a página.</p></div>';
+}, true);
+// A letra vem de outro servidor: a página abre sem esperar por ela e a recebe quando chegar.
+document.addEventListener('load', (e) => { if (e.target.media === 'print') e.target.media = 'all'; }, true);
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" media="print" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/estilo.css">
+<link rel="stylesheet" href="css/labs.css">
+<!-- Todos os módulos de uma vez: sem a lista, cada um só é pedido depois de chegar quem o importa. Módulo novo entra aqui. -->
+<link rel="modulepreload" href="js/base.js">
+<link rel="modulepreload" href="js/util.js">
+<link rel="modulepreload" href="js/assuntos.js">
+<link rel="modulepreload" href="js/subtemas.js">
+<link rel="modulepreload" href="js/anel.js">
+<link rel="modulepreload" href="js/prancha.js">
+<link rel="modulepreload" href="js/progresso.js">
+<link rel="modulepreload" href="js/registros.js">
+<link rel="modulepreload" href="js/rascunhos.js">
+<link rel="modulepreload" href="js/modelos.js">
+<link rel="modulepreload" href="js/nucleo/dados.js">
+<link rel="modulepreload" href="js/nucleo/memoria.js">
+<link rel="modulepreload" href="js/nucleo/sessao.js">
+<link rel="modulepreload" href="js/nucleo/andamento.js">
+<link rel="modulepreload" href="js/nucleo/formato.js">
+<link rel="modulepreload" href="js/nucleo/servidor.js">
+<link rel="modulepreload" href="js/organismo/motor.js">
+<link rel="modulepreload" href="js/organismo/formas-bioqui.js">
+<link rel="modulepreload" href="js/organismo/formas-fismat.js">
+<link rel="modulepreload" href="js/telas/ala.js">
+<link rel="modulepreload" href="js/telas/paciente.js">
+<link rel="modulepreload" href="js/telas/atendimento.js">
+<link rel="modulepreload" href="js/telas/prova.js">
+<link rel="modulepreload" href="js/telas/capa.js">
+<link rel="modulepreload" href="js/telas/mapa.js">
+<link rel="modulepreload" href="js/telas/registrar.js">
+<link rel="modulepreload" href="js/telas/lista.js">
+<link rel="modulepreload" href="js/figuras.js">
+<link rel="modulepreload" href="js/labs/index.js">
+<link rel="modulepreload" href="js/labs/base.js">
+<link rel="modulepreload" href="js/labs/osmose.js">
+<link rel="modulepreload" href="js/labs/cruzamento.js">
+<link rel="modulepreload" href="js/labs/diluicao.js">
+<link rel="modulepreload" href="js/labs/titulacao.js">
+<link rel="modulepreload" href="js/labs/plano.js">
+<link rel="modulepreload" href="js/labs/lente.js">
+<link rel="modulepreload" href="js/labs/ciclo.js">
+<link rel="modulepreload" href="js/labs/parabola.js">
+</head>
+<body>
+<a class="pular" href="#tela">Ir para o conteúdo</a>
+<header class="topo">
+  <a class="marca" href="#ala" aria-label="Plantão, início"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5v19M2.5 12h19"/><circle cx="12" cy="12" r="5.5"/></svg>Plantão</a>
+  <nav id="nav" aria-label="Seções"></nav>
+</header>
+<main id="tela" tabindex="-1"><p class="carregando" id="abrindo">Abrindo o Plantão</p></main>
+<div id="aviso" role="status" aria-live="polite"></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,116 @@
+/* Laboratórios. Só usa as variáveis do contrato. */
+.lab { container-type: inline-size; color: var(--tinta); font-size: 16px; line-height: 1.45; }
+.lab *, .lab *::before { box-sizing: border-box; }
+.lab .lab-corpo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.lab .lab-figura { min-width: 0; }
+.lab .lab-figura > svg { display: block; overflow: hidden; -webkit-user-select: none; user-select: none; }
+.lab .lab-painel { min-width: 0; display: grid; gap: 18px; align-content: start; }
+
+@container (min-width: 720px) {
+  .lab .lab-corpo { grid-template-columns: minmax(0, 1fr) 290px; gap: 40px; align-items: center; }
+  .lab .lab-painel { gap: 24px; }
+  .lab .lab-frase { min-height: 4.35em; }
+}
+
+/* textos */
+.lab .lab-frase { margin: 0; min-height: 2.9em; font-size: 17px; text-wrap: pretty; }
+.lab .lab-legenda { margin: 10px 0 0; font-size: 14px; color: var(--tinta2); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.lab .lab-legenda svg:not(:first-child) { margin-left: 12px; }
+.lab .lab-valores { margin: 0; padding-top: 14px; border-top: 1px solid var(--traco); display: grid; grid-template-columns: 1fr 1fr; gap: 12px 20px; }
+.lab .lab-valores div { min-width: 0; }
+.lab .lab-valores dt { font-size: 14px; color: var(--tinta2); }
+.lab .lab-valores dd { margin: 0; font: 500 18px/1.4 var(--letra); font-variant-numeric: tabular-nums; }
+
+/* controles */
+.lab .lab-controles { display: grid; gap: 14px; }
+.lab .lab-deslizador { display: grid; grid-template-columns: 1fr auto; align-items: baseline; }
+.lab .lab-deslizador label { font-size: 15px; color: var(--tinta2); }
+.lab .lab-deslizador output { font-size: 15px; font-variant-numeric: tabular-nums; }
+.lab .lab-deslizador input {
+  grid-column: 1 / -1; -webkit-appearance: none; appearance: none; width: 100%; height: 44px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0;
+  background: transparent; cursor: pointer; touch-action: pan-y;
+}
+.lab .lab-deslizador input::-webkit-slider-runnable-track {
+  height: 3px; border-radius: 2px; background: linear-gradient(to right, var(--cor) var(--p, 0%), var(--traco) var(--p, 0%));
+}
+.lab .lab-deslizador input::-moz-range-track { height: 3px; border-radius: 2px; background: var(--traco); }
+.lab .lab-deslizador input::-moz-range-progress { height: 3px; border-radius: 2px; background: var(--cor); }
+.lab .lab-deslizador input::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 22px; height: 22px; margin-top: -9.5px; border-radius: 50%;
+  background: var(--cor); border: 3px solid var(--superficie); box-shadow: 0 0 0 1px var(--cor);
+}
+.lab .lab-deslizador input::-moz-range-thumb {
+  width: 16px; height: 16px; border-radius: 50%; background: var(--cor); border: 3px solid var(--superficie); box-shadow: 0 0 0 1px var(--cor);
+}
+.lab .lab-deslizador input:focus { outline: none; }
+.lab .lab-deslizador input:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 1px var(--cor), 0 0 0 4px var(--superficie), 0 0 0 6px var(--tinta); }
+.lab .lab-deslizador input:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 1px var(--cor), 0 0 0 4px var(--superficie), 0 0 0 6px var(--tinta); }
+
+.lab .lab-opcoes { margin: 0; padding: 0; border: 0; min-width: 0; }
+.lab .lab-opcoes legend { padding: 0; font-size: 15px; color: var(--tinta2); }
+.lab .lab-opcoes > div { display: flex; gap: 22px; }
+.lab .lab-opcoes label { position: relative; cursor: pointer; min-height: 44px; min-width: 44px; display: flex; align-items: center; }
+.lab .lab-opcoes input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; padding: 0; opacity: 0; cursor: pointer; }
+.lab .lab-opcoes span { padding: 4px 0; border-bottom: 2px solid transparent; color: var(--tinta2); }
+.lab .lab-opcoes input:checked + span { color: var(--tinta); border-color: var(--cor); }
+.lab .lab-opcoes input:focus-visible + span { outline: 2px solid var(--tinta); outline-offset: 4px; border-radius: 2px; }
+
+.lab .lab-botao {
+  justify-self: start; min-height: 44px; padding: 0 18px; font: inherit; font-size: 15px; color: var(--tinta);
+  background: transparent; border: 1px solid var(--traco); border-radius: var(--raio, 10px); cursor: pointer;
+}
+.lab .lab-botao:active { background: var(--traco); }
+.lab .lab-botao:focus-visible { outline: 2px solid var(--tinta); outline-offset: 3px; }
+@media (hover: hover) { .lab .lab-botao:hover { border-color: var(--tinta2); } }
+
+/* figura: traços, preenchimentos e textos */
+.lab svg text { font-size: 14px; fill: var(--tinta2); font-family: inherit; }
+.lab svg .t-forte { fill: var(--tinta); }
+.lab svg .t-cor { fill: var(--tinta); font-weight: 600; }
+.lab svg .t-gene { font-size: 16px; }
+.lab svg .t-grande { font-size: 20px; }
+.lab svg .t-halo { paint-order: stroke; stroke: var(--superficie); stroke-width: 4px; stroke-linejoin: round; }
+.lab svg :is(.l-tinta, .l-tinta2, .l-traco, .l-cor, .l-grade, .l-parede) { fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.lab svg .l-tinta { stroke: var(--tinta); }
+.lab svg .l-tinta2 { stroke: var(--tinta2); stroke-width: 1; }
+.lab svg .l-traco { stroke: var(--traco); }
+.lab svg .l-cor { stroke: var(--cor); }
+.lab svg .l-grade { stroke: var(--traco); stroke-width: 1; opacity: .5; }
+.lab svg .l-parede { stroke: var(--tinta); stroke-width: 3; opacity: .75; }
+.lab svg .grosso { stroke-width: 2.25; }
+.lab svg .forte { stroke-width: 3; }
+.lab svg .tracejada { stroke-dasharray: 3 5; }
+.lab svg .agua { stroke-width: 1.5; }
+.lab svg .f-cor { fill: var(--cor); }
+.lab svg .f-cor.claro { opacity: .25; }
+.lab svg .f-tinta { fill: var(--tinta); }
+.lab svg .f-celula { fill: var(--cor); opacity: .09; }
+.lab svg .f-nucleo { fill: var(--cor); fill-opacity: .16; stroke: var(--cor); stroke-width: 1; }
+.lab svg .f-lente { fill: var(--cor); fill-opacity: .1; stroke: var(--tinta); stroke-width: 1.5; }
+.lab svg .f-bloco { fill: var(--superficie); stroke: var(--tinta); stroke-width: 1.5; stroke-linejoin: round; }
+.lab svg .f-agua { fill: var(--tinta); opacity: .06; }
+/* a fenolftaleína é rosa de verdade, por isso usa o tom da eosina */
+.lab svg .f-indicador { fill: var(--bio); }
+.lab svg .p-raiz { fill: var(--superficie); stroke: var(--tinta); stroke-width: 2; }
+.lab svg :is(.p-soluto-dentro, .p-soluto-fora) { fill: none; stroke: var(--cor); stroke-width: 5; stroke-linecap: round; }
+.lab svg .flor ellipse { stroke: var(--cor); stroke-width: 1.2; }
+.lab svg .flor.cheia ellipse { fill: var(--cor); stroke: var(--superficie); stroke-width: .8; }
+.lab svg .flor.meia ellipse { fill: color-mix(in srgb, var(--cor) 34%, var(--superficie)); }
+@supports not (color: color-mix(in srgb, red, blue)) { .lab svg .flor.meia ellipse { fill: var(--cor); fill-opacity: .34; } }
+.lab svg .flor.branca ellipse { fill: var(--superficie); }
+.lab svg .flor circle { fill: var(--superficie); stroke: var(--cor); stroke-width: 1; }
+
+/* alças e botões dentro da figura */
+.lab .lab-alca { cursor: grab; touch-action: none; outline: none; }
+.lab .lab-alca.ativa { cursor: grabbing; }
+.lab .lab-alvo { fill: transparent; }
+.lab .lab-ponto { fill: var(--cor); stroke: var(--superficie); stroke-width: 2.5; }
+.lab .lab-alca .lab-aro { fill: var(--cor); fill-opacity: .16; stroke: var(--cor); stroke-width: 1; }
+.lab .lab-alca.ativa .lab-aro { fill-opacity: .3; }
+.lab .lab-alca:focus-visible .lab-aro { stroke: var(--tinta); stroke-width: 2.5; }
+.lab svg .lab-dica { fill: var(--tinta); paint-order: stroke; stroke: var(--superficie); stroke-width: 4px; stroke-linejoin: round; pointer-events: none; }
+.lab .lab-toque { cursor: pointer; outline: none; touch-action: manipulation; }
+.lab .lab-toque .lab-aro { fill: none; stroke: var(--traco); stroke-width: 1.5; }
+.lab svg .t-alelo { font-size: 19px; fill: var(--tinta); }
+.lab .lab-toque:focus-visible .lab-aro { stroke: var(--tinta); stroke-width: 2.5; }
+@media (hover: hover) { .lab .lab-toque:hover .lab-aro { stroke: var(--cor); } }
