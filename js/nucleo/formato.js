@@ -36,7 +36,7 @@
  * @property {boolean} [apagado]
  */
 
-/** @typedef {{ id: string, a: string, ts: number, tipo: Motivo, frente: string, verso: string, origem: string, arquivado: boolean, apagado?: boolean }} Erro */
+/** @typedef {{ id: string, a: string, ts: number, tipo: Motivo, frente: string, verso: string, origem: string, arquivado: boolean, q?: string, apagado?: boolean }} Erro `q`: a questão daqui de que saiu o flashcard; erro de fora não tem */
 /** @typedef {{ id: string, nome: string, materia: "bio" | "qui" | "fis" | "mat" | "hum" | "lin", ts: number }} Proprio */
 
 // "lista" é o que foi feito fora do app: itens sem questão, só assunto e acerto.

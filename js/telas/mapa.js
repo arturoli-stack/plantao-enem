@@ -4,6 +4,7 @@ import { base, todos, atendivel, organismo } from '../base.js';
 import { estado, curva, pedeVisita } from '../nucleo/memoria.js';
 import { NOME_ESTADO } from './ala.js';
 import { todosRegistros, linhas } from '../registros.js';
+import { mostrarFila } from '../flashcard.js';
 import { respostas, visitasPorDia, feitasPorDia, semanas, semNoticia, recusado, LUGAR } from '../progresso.js';
 import { TIPOS_ERRO } from './paciente.js';
 import { $, $$, DIA, VERSAO, esc, pct, pctVida, plural, diasEntre, dataCurta, partido, guarda } from '../util.js';
@@ -150,7 +151,7 @@ function desempenho(tela) {
   const tem = base.dep.sessoes.length || base.dep.erros.length;
   const evolucao = COM_QUESTOES.map((m) => [m, semanas(itens, m)]);
   // Motivos vêm dos erros registrados à mão e da correção das provas.
-  const motivos = [...base.dep.erros.map((e) => e.tipo), ...base.dep.sessoes.flatMap((s) => s.itens.map((i) => i.motivo)).filter(Boolean)];
+  const motivos = [...base.dep.erros.filter((e) => !e.q).map((e) => e.tipo), ...base.dep.sessoes.flatMap((s) => s.itens.map((i) => i.motivo)).filter(Boolean)];
   const porTipo = Object.entries(TIPOS_ERRO).map(([k, n]) => [n, motivos.filter((x) => x === k).length]).sort((a, b) => b[1] - a[1]);
   tela.innerHTML = `<section class="faixa mapa-tela">${topo('desempenho')}${tem ? '' : `<p class="sec" style="margin-top:28px">${semNoticia()?.texto ?? 'Os números aparecem depois da primeira visita.'}</p>`}</section>${tem ? `
   <section class="faixa painel"><h2>Seu acerto por matéria</h2><p class="sec">Últimas quatro semanas, uma coluna para cada.</p><div class="evolucao">${evolucao.map(([m, s]) => linhaDeEvolucao(m, s)).join('')}</div>${evolucao.some(([, s]) => s.colunas.some((x) => x.n > 0 && x.n < 5)) ? '<p class="sec pq" style="margin-top:12px">Coluna só com contorno: menos de 5 questões na semana.</p>' : ''}</section>
@@ -161,7 +162,7 @@ function desempenho(tela) {
 }
 
 function registros(tela) {
-  tela.innerHTML = `<section class="faixa mapa-tela">${topo('registros')}<div id="registros"></div>
+  tela.innerHTML = `<section class="faixa mapa-tela">${topo('registros')}<div id="fila"></div><div id="registros"></div>
     <p class="sec pq" id="situacao">${situacao()}</p><p class="sec pq">Versão ${VERSAO}</p><p class="sec pq">Questões com o ano: provas do Enem, Inep, licença CC BY-ND 3.0.</p></section>`;
   const listar = () => {
     const quantos = base.dep.sessoes.length + base.dep.erros.length;
@@ -175,5 +176,6 @@ function registros(tela) {
     });
   };
   listar();
+  mostrarFila($('#fila', tela));
   return undefined;
 }

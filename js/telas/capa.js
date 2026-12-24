@@ -102,7 +102,7 @@ export function capa(tela, comecar, abrir, continuar) {
       return `<div class="materia m-${m}"><div class="materia-topo"><b>${MATERIAS[m]}</b>
         <button type="button" class="assuntos-bt" data-abrir="${m}" aria-expanded="${aberta}"></button>
         <div class="passo"><button type="button" data-soma="-1" data-m="${m}" aria-label="Menos uma de ${MATERIAS[m]}">${ic('menos')}</button><input id="n-${m}" data-n="${m}" type="number" inputmode="numeric" min="0" aria-label="Questões de ${MATERIAS[m]}"><button type="button" data-soma="1" data-m="${m}" aria-label="Mais uma de ${MATERIAS[m]}">${ic('mais')}</button></div></div>
-        ${aberta ? `<div class="escolhas">${ASSUNTOS.filter((a) => a.materia === m).map((a) => `<label for="a-${a.id}"><input type="checkbox" id="a-${a.id}" data-assunto="${a.id}" ${mont.fora.has(a.id) ? '' : 'checked'}><span>${esc(a.nome)}</span></label>`).join('')}</div>` : ''}</div>`;
+        ${aberta ? `<div class="escolhas">${ASSUNTOS.filter((a) => a.materia === m).map((a) => `<label for="a-${a.id}"><input type="checkbox" id="a-${a.id}" data-assunto="${a.id}" ${mont.fora.has(a.id) ? '' : 'checked'}><span>${esc(a.nome)}<small>${disponiveis(m, [a.id])}</small></span></label>`).join('')}</div>` : ''}</div>`;
     }).join('');
     atualizar();
   }

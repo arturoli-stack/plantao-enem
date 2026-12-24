@@ -19,7 +19,7 @@ function destaque() {
     return {
       id: primeiro.id, vida: 1, titulo: 'A ala está esperando o primeiro paciente',
       texto: `Cada paciente é um assunto. Você responde, ele ganha cor e forma, e cada resposta fica salva. Comece por ${primeiro.nome}: são cinco questões.`,
-      acoes: `<a class="bt pri" href="#visita-${primeiro.id}">Atender ${esc(primeiro.nome)}</a>`,
+      acoes: `<a class="bt pri" href="#visita-${primeiro.id}">Atender ${esc(primeiro.nome)}</a><a class="bt" href="#guia">Como funciona</a>`,
       depois: outros.length ? `<div class="linha">${outros.map((a) => `<a class="bt" href="#visita-${a.id}">${esc(a.nome)}</a>`).join('')}</div>` : '',
       ...semNoticia(),
     };
@@ -54,7 +54,7 @@ function sugestoes() {
 }
 
 const MISTOS = { ronda: 'a ronda', refazer: 'as pendentes' };
-const nomeDoRascunho = (r) => (r.tipo === 'prova' ? (/prova/i.test(r.nome) ? r.nome : `a prova ${r.nome}`) : MISTOS[r.chave] ?? assunto(r.chave.split('~')[0])?.nome); // depois do til vem o subtema
+const nomeDoRascunho = (r) => (r.tipo === 'prova' ? (/prova/i.test(r.nome) ? r.nome : `a prova ${r.nome}`) : MISTOS[r.chave] ?? assunto(r.chave.split(/[~=]/)[0])?.nome); // depois do til vem o subtema; depois do igual, o tamanho da lista
 const chamar = (x) => (x.vencida ? `Ver a correção de ${esc(x.nome)}` : `Continuar ${esc(nomeDoRascunho(x))}, ${x.feitas} de ${x.total}`);
 // O que ficou pela metade, aqui ou em outro aparelho. No iPhone, "outro" é quase sempre este
 // mesmo, antes de o Safari fechar. A ronda some daqui quando a capa já oferece continuá-la.

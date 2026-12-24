@@ -94,6 +94,9 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--tinta);outline-o
 .topo{view-transition-name:topo;position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:16px;height:var(--topo);padding:0 var(--margem);background:var(--fundo)}
 .marca{min-height:44px;display:flex;align-items:center;gap:9px;font:500 19px var(--letra);text-decoration:none;letter-spacing:-.01em}
 .marca svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.5}
+.ajuda{display:flex;align-items:center;min-height:44px;margin-right:auto;padding:0 8px;color:var(--tinta2);text-decoration:none;font-size:15px}
+.ajuda[aria-current],.ajuda:active{color:var(--tinta)}
+@media(hover:hover){.ajuda:hover{color:var(--tinta)}}
 nav{position:relative;display:flex;gap:2px}
 .cursor{position:absolute;z-index:-1;left:0;top:0;bottom:0;width:var(--l,0);transform:translateX(var(--x,0));border-radius:999px;background:var(--superficie)}
 nav.pronto .cursor{transition:transform .32s cubic-bezier(.3,.7,.2,1),width .32s cubic-bezier(.3,.7,.2,1)}
@@ -121,13 +124,6 @@ main{min-height:calc(100dvh - var(--topo) - var(--rodape))}
 .salvo svg{color:var(--certo)}
 .salvo.perdido svg{color:var(--errado)}
 .efeito{font:400 16px var(--letra2);color:var(--tinta2);font-variant-numeric:tabular-nums;letter-spacing:0;white-space:nowrap}
-.consulta{margin-top:28px;border-top:1px solid var(--traco)}
-.consulta summary{display:flex;align-items:center;min-height:52px;cursor:pointer;font-weight:500;list-style:none}
-.consulta summary::-webkit-details-marker{display:none}
-.consulta summary::after{content:"";width:8px;height:8px;margin:-4px 4px 0 auto;border:solid var(--tinta2);border-width:0 1.6px 1.6px 0;transform:rotate(45deg);transition:transform .2s}
-.consulta[open] summary::after{transform:rotate(225deg);margin-top:4px}
-.consulta .duas{grid-template-columns:minmax(0,1fr);gap:28px;padding:8px 0 24px}
-.consulta h2{font-size:21px}
 .rumo{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:10px}
 .rumo .voltar{margin:0 0 0 -6px;flex:none}
 .trocar{display:block}
@@ -235,6 +231,7 @@ legend{padding:0;margin-bottom:7px;font-size:15px;color:var(--tinta2)}
 .escolhas label{position:relative;display:block}
 .escolhas input{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;opacity:0;cursor:pointer}
 .escolhas span{display:flex;align-items:center;min-height:44px;padding:0 15px;border:1px solid var(--traco);border-radius:999px;color:var(--tinta2);font-size:16px}
+.escolhas small{margin-left:8px;font-size:14px;font-variant-numeric:tabular-nums;color:var(--tinta2)}
 .escolhas input:checked+span{border-color:var(--cor);color:var(--tinta);background:color-mix(in srgb,var(--cor) 9%,var(--fundo))}
 .escolhas input:focus-visible+span{outline:2px solid var(--tinta);outline-offset:3px}
 .fecho{display:grid;gap:22px;justify-items:start;background:var(--superficie);border-radius:var(--raio);padding:clamp(20px,2.6vw,32px)}
@@ -285,7 +282,19 @@ legend{padding:0;margin-bottom:7px;font-size:15px;color:var(--tinta2)}
 .ficha .materia-nome{margin-top:10px;font:italic 400 20px/1.3 var(--letra);color:var(--cor);color:color-mix(in srgb,var(--cor) 88%,var(--tinta))}
 .ficha .dados{--vao:20px;margin:28px 0 30px calc(-1px - var(--vao))}
 .ficha .espera{margin:24px 0 28px}
+.acervo{margin-top:30px}
+.acervo .tempo{margin:10px 0 12px}
+.acervo .tempo button{flex:1;padding:0 6px}
 .quadro{grid-column:2;grid-row:1/3}
+
+/* como funciona */
+.guia{--cor:var(--tinta)}
+.guia-abre{margin:30px 0 26px;max-width:46ch;font:400 21px/1.45 var(--letra)}
+.guia dl{max-width:980px;margin:0 0 34px}
+.guia dl>div{display:grid;grid-template-columns:minmax(0,.42fr) minmax(0,1fr);gap:4px clamp(20px,4vw,56px);padding:18px 0;border-top:1px solid var(--traco)}
+.guia dt{font:500 19px/1.35 var(--letra)}
+.guia dd{margin:0;max-width:62ch;color:var(--tinta2)}
+@media(max-width:700px){.guia dl>div{grid-template-columns:minmax(0,1fr)}}
 .chave-anel{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 7px;max-width:none;margin-top:64px}
 .chave-anel i{width:16px;height:7px;border-radius:1px;background:var(--traco)}
 .chave-anel i:not(:first-child){margin-left:12px}
@@ -370,6 +379,8 @@ legend{padding:0;margin-bottom:7px;font-size:15px;color:var(--tinta2)}
 .sess-topo .icb{margin-left:-17px}
 .passos{flex:1;display:flex;gap:5px}
 .passos i{flex:1;height:4px;border-radius:4px;background:var(--traco);transition:background .3s}
+.passos.muitos{gap:2px}
+.conta{flex:none;font-variant-numeric:tabular-nums}
 .passos i.at{background:var(--tinta)}
 .passos i.ok{background:var(--certo)}
 /* o errado também se vê sem cor: o traço vem partido, e a casa do mapa leva um x */
@@ -450,6 +461,19 @@ img.faltou{filter:none;background:none;height:auto}
 .ret h3{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;margin-bottom:8px}
 .ret p+p{margin-top:12px}
 .ret .linha{margin-top:24px}
+.flash{margin-top:28px;padding-top:22px;border-top:1px solid var(--traco)}
+.flash label{display:block;margin:14px 0 6px}
+.flash textarea{min-height:76px;max-height:340px;field-sizing:content;font-family:var(--letra)}
+.flash textarea:disabled{opacity:.5}
+.flash .linha{margin-top:18px}
+.flash-fim{margin-top:22px}
+.espera{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;margin:26px 0 8px;padding-bottom:22px;border-bottom:1px solid var(--traco)}
+.essencial{margin-top:30px;padding-top:22px;border-top:1px solid var(--traco)}
+.essencial h3{margin:2px 0 10px;font-size:21px}
+.essencial h3~p{max-width:66ch;font-family:var(--letra)}
+.essencial p+p{margin-top:10px}
+.essencial .relacao{font-weight:500;font-size:19px;color:var(--cor);color:color-mix(in srgb,var(--cor) 86%,var(--tinta))}
+.fim .resta{margin-bottom:18px}
 @keyframes sobe{from{opacity:0;transform:translateY(8px)}}
 .cartao{white-space:pre-line;padding:22px 0;border-top:1px solid var(--traco)}
 .fim{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0 clamp(20px,5vw,72px);align-items:center;padding:24px var(--margem) 64px;min-height:100dvh}
@@ -680,7 +704,7 @@ body.foco .topo{display:none}
 
 /* quem responde ao mouse responde igual ao vizinho */
 @media(hover:hover){
-  .escolhas input:hover+span,.mapa button:not(.ok,.no):hover,.consulta summary:hover::after{border-color:var(--tinta)}
+  .escolhas input:hover+span,.mapa button:not(.ok,.no):hover{border-color:var(--tinta)}
   .duplo a:hover{color:var(--tinta)}
 }
 /* no toque não há mouse em cima: quem é apertado cede um pouco */
@@ -692,7 +716,6 @@ body.foco .topo{display:none}
 /* diálogo, aviso e texto aberto chegam de baixo, como o resto */
 dialog[open]{animation:sobe .22s cubic-bezier(.2,.7,.2,1)}
 dialog[open]::backdrop{animation:clareia .22s ease}
-.consulta[open]>:not(summary){animation:sobe .3s ease both}
 #aviso{translate:-50% 8px;transition:opacity .25s,translate .25s cubic-bezier(.2,.7,.2,1)}
 #aviso.on{translate:-50% 0}
 

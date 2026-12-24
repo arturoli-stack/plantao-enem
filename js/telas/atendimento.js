@@ -3,8 +3,10 @@ import { SUBTEMAS } from '../subtemas.js';
 import { lerAtendimento, gravarAtendimento, encerrarAtendimento, vigente } from '../rascunhos.js';
 import { montarVisita, montarRonda, montarRefazer } from '../nucleo/sessao.js';
 import { adiantar, figuras, lugar } from '../figuras.js';
-import { lamina, linhaSalvo, mudancaDeVida, formaDepois, quandoVolta, voltando, marcarChute, botaoChute } from '../progresso.js';
-import { $, $$, esc, fmt, erroComum, ic, pctVida, novoId, confirmar, avisar, semTela, semQuestoes, entrar, trocarTela, lembrarNaEntrada } from '../util.js';
+import { adiantarEssencial, essencial } from '../essencial.js';
+import { abrirFlash, botaoFlash } from '../flashcard.js';
+import { acervo, linhaSalvo, mudancaDeVida, formaDepois, quandoVolta, voltando, marcarChute, botaoChute } from '../progresso.js';
+import { $, $$, esc, fmt, erroComum, ic, pctVida, novoId, plural, confirmar, avisar, semTela, semQuestoes, entrar, trocarTela, lembrarNaEntrada } from '../util.js';
 
 const LETRAS = 'ABCDE';
 // Um segundo toque no mesmo lugar cairia numa alternativa da pergunta seguinte.
@@ -95,6 +97,19 @@ export function treino(tela, id, parte) {
   return atendimento(tela, id, { chave: `${id}~${+parte}`, sub });
 }
 
+/** Quantas o aluno pode pedir de uma vez num assunto. Assunto pequeno oferece todas. */
+const VISITA = 5;
+const TAMANHOS = [VISITA, 10, 20, 40];
+const TETO = 60;
+export const tamanhos = (total) => [...TAMANHOS.filter((n) => n < total), ...(total <= TETO ? [total] : [])];
+
+/** O assunto com mais questões que a visita comum: `#visita-bio-genetica=20`. */
+export function listaDoAssunto(tela, id, parte) {
+  const n = Math.min(TETO, +parte);
+  if (!assuntoAtual(id) || n < 1) { location.replace(assuntoAtual(id) ? `#p-${id}` : '#ala'); return undefined; }
+  return atendimento(tela, id, { chave: `${id}=${n}`, n });
+}
+
 export function atendimento(tela, id, modo = 'ronda') {
   let desmontar = () => {};
   let fechado = false;
@@ -111,6 +126,7 @@ function iniciar(tela, id, modo) {
   if (id && !assunto(id)) { location.replace('#ala'); return; }
   const parte = typeof modo === 'object' ? modo : null;
   const sub = parte?.sub ?? null;
+  const quantas = parte?.n ?? VISITA;
   const chave = parte?.chave ?? id ?? modo;
   const refazer = !id && modo === 'refazer';
   const salvo = lerAtendimento();
@@ -122,7 +138,7 @@ function iniciar(tela, id, modo) {
     recalcular();
     const semente = `${chave}-${Date.now()}`;
     itens = id
-      ? montarVisita(base.pacientes.get(id), sub ? base.questoes.filter((q) => q.sub === sub) : base.questoes, sub ? [] : base.dep.erros, 5, semente)
+      ? montarVisita(base.pacientes.get(id), sub ? base.questoes.filter((q) => q.sub === sub) : base.questoes, sub ? [] : base.dep.erros, quantas, semente)
       : refazer ? montarRefazer(base.questoes, base.dep.sessoes, 10, semente)
       : montarRonda([...base.pacientes.values()], base.questoes, base.dep.erros, voltando() ? 5 : 10, semente);
     if (!itens.length) { if (refazer) avisar('Nenhuma pendente para refazer agora.'); location.replace(id ? `#p-${id}` : '#ala'); return; }
@@ -131,7 +147,7 @@ function iniciar(tela, id, modo) {
   // Só agora: começar este atendimento pode ter fechado outro, que também mudou as vidas.
   const antes = new Map([...base.pacientes].map(([k, p]) => [k, p.admitido ? p.vida : undefined]));
   document.body.classList.add('foco');
-  tela.innerHTML = `<div class="sess" id="caixa"><div class="sess-topo"><button class="icb" id="sair" aria-label="Sair do atendimento">${ic('falha')}</button><div class="passos" id="passos"></div></div>
+  tela.innerHTML = `<div class="sess" id="caixa"><div class="sess-topo"><button class="icb" id="sair" aria-label="Sair do atendimento">${ic('falha')}</button><div class="passos${itens.length > 20 ? ' muitos' : ''}" id="passos"></div>${itens.length > 10 ? '<span class="sec pq conta" id="conta" aria-hidden="true"></span>' : ''}</div>
     <div class="sess-org"><div class="org" id="org"></div><div class="leg"><b id="nome" style="font-weight:500"></b><span class="sec" id="vida"></span></div></div>
     <div class="sess-corpo" id="corpo"></div></div>`;
   const corpo = $('#corpo', tela);
@@ -155,6 +171,7 @@ function iniciar(tela, id, modo) {
     $('#passos', tela).innerHTML = itens.map((_, i) => { const r = sessao.itens[i]; return `<i class="${r ? (r.ok ? 'ok' : 'no') : i === sessao.itens.length ? 'at' : ''}"></i>`; }).join('');
     $('#passos', tela).setAttribute('aria-label', [`${sessao.itens.length} de ${itens.length} respondidas`, ...sessao.itens.map((r) => (r.ok ? 'certa' : 'errada'))].join(', '));
     $('#passos', tela).setAttribute('role', 'img');
+    if ($('#conta', tela)) $('#conta', tela).textContent = `${Math.min(sessao.itens.length + 1, itens.length)} de ${itens.length}`;
   }
   function perguntar() {
     const item = itens[sessao.itens.length];
@@ -173,7 +190,7 @@ function iniciar(tela, id, modo) {
     if (item.tipo === 'cartao') {
       corpo.innerHTML = `<p class="sec pq" style="margin-bottom:12px">Um erro seu</p><div class="enun" tabindex="-1">${esc(item.erro.frente)}</div><div id="resp"><button class="bt pri" id="mostrar">Mostrar a resposta</button></div>`;
     } else {
-      corpo.innerHTML = `${enunciado(item.questao)}<div class="alts">${alternativas(item.questao, item.ordem)}</div><div class="confirma"><button type="button" class="bt pri" id="confirmar" disabled>Confirmar resposta</button></div><div id="resp" role="status"></div>`;
+      corpo.innerHTML = `${enunciado(item.questao)}<div class="alts">${alternativas(item.questao, item.ordem)}</div><div class="confirma"><button type="button" class="bt pri" id="confirmar" disabled>Confirmar resposta</button></div><div id="resp" role="status"></div><div id="flashcard"></div><div id="essencial"></div>`;
       marcar();
       figuras(corpo);
       $('.enun', corpo).tabIndex = -1;
@@ -215,8 +232,8 @@ function iniciar(tela, id, modo) {
     const novato = !base.pacientes.get(q.assunto)?.admitido && !sessao.itens.some((i) => i.a === q.assunto);
     corrigir(corpo, q, k);
     registrar(ok);
-    const resumo = lamina(q.assunto);
-    $('#resp', corpo).innerHTML = `<div class="ret"><h3>${ok ? 'Certo' : 'Não foi dessa vez'}<span class="efeito">${novato ? `Entrou na ala com ${pctVida(vidaDe(q.assunto))} de vida` : mudancaDeVida(v0, vidaDe(q.assunto))}</span></h3><p>${fmt(q.explicacao)}</p>${erroComum(q.armadilha)}<div class="linha"><button class="bt pri" id="seguir">${rotulo()}${ic('seguir')}</button>${ok ? botaoChute() : ''}</div>${resumo ? `<details class="consulta"><summary>O essencial de ${esc(assunto(q.assunto).nome)}</summary>${resumo}</details>` : ''}</div>`;
+    $('#resp', corpo).innerHTML = `<div class="ret"><h3>${ok ? 'Certo' : 'Não foi dessa vez'}<span class="efeito">${novato ? `Entrou na ala com ${pctVida(vidaDe(q.assunto))} de vida` : mudancaDeVida(v0, vidaDe(q.assunto))}</span></h3><p>${fmt(q.explicacao)}</p>${erroComum(q.armadilha)}<div class="linha"><button class="bt pri" id="seguir">${rotulo()}${ic('seguir')}</button>${ok ? botaoChute() : botaoFlash()}</div></div>`;
+    essencial($('#essencial', corpo), q);
     const b = $('#seguir', corpo);
     b.focus({ preventScroll: true });
     $('.ret', corpo).scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
@@ -256,11 +273,15 @@ function iniciar(tela, id, modo) {
     const foco = id ?? ids.reduce((m, x) => (vida(x) - (antes.get(x) ?? 0) > vida(m) - (antes.get(m) ?? 0) ? x : m));
     const p = base.pacientes.get(foco) ?? { vida: 0, volta: null };
     const a = assunto(foco);
+    // Quem quer mais segue daqui, com o mesmo tamanho de lista.
+    const resta = id && !id.startsWith('meu-') ? acervo(id, sub) : null;
+    const mais = resta && Math.min(quantas, resta.novas || resta.total);
     const titulo = id ? `${a.nome} ${formaDepois(antes.get(id), p.vida)}` : refazer ? 'Pendentes refeitas' : 'Ronda completa';
     org.destruir();
     tela.innerHTML = `<div class="fim m-${a.materia}"><div class="org" id="orgfim" data-vivo="${esc(foco)}"></div><div><h1 tabindex="-1">${esc(titulo)}</h1><p class="sec" style="margin-top:14px">Você acertou ${certos} de ${sessao.itens.length}${sub ? ` em ${esc(sub)}` : ''}.${id ? ` Próxima visita: ${quandoVolta(p)}.` : refazer ? ' Questão certa sai das pendentes.' : ''}</p>
       <ul>${ids.map((x, i) => `<li style="--i:${i}"><span>${esc(assunto(x).nome)}</span><span>${pctVida(antes.get(x) ?? 0)} → ${pctVida(vida(x))}</span><i class="salto" style="--cor:var(--${assunto(x).materia});--de:${(antes.get(x) ?? 0) * 100}%;--ate:${vida(x) * 100}%"></i></li>`).join('')}</ul>
-      ${linhaSalvo()}<div class="linha"><a class="bt pri" href="#ala">Voltar à ala</a>${id ? `<a class="bt" href="#p-${id}">Ver ${esc(a.nome)}</a>` : `<button class="bt" id="outra">${refazer ? 'Refazer mais' : 'Outra ronda'}</button>`}</div></div></div>`;
+      ${resta ? `<p class="sec resta">${resta.novas ? `Ainda há ${plural(resta.novas, 'questão nova', 'questões novas')} ${sub ? 'neste subtema' : 'neste assunto'}.` : `Você já viu todas as ${resta.total}. Se continuar, elas se repetem.`}</p>` : ''}
+      ${linhaSalvo()}<div class="linha">${mais ? `<button class="bt pri" id="outra">${resta.novas ? `Fazer mais ${mais}` : `Repetir ${mais}`}</button><a class="bt" href="#ala">Voltar à ala</a>` : '<a class="bt pri" href="#ala">Voltar à ala</a>'}${id ? `<a class="bt" href="#p-${id}">Ver ${esc(a.nome)}</a>` : `<button class="bt" id="outra">${refazer ? 'Refazer mais' : 'Outra ronda'}</button>`}</div></div></div>`;
     orgFim = organismo($('#orgfim', tela), foco, { vida: antes.get(foco) ?? 0, detalhe: 'cheio', interativo: true, reserva: a, aoVivo: true });
     setTimeout(() => orgFim?.definir({ vida: p.vida }), 350);
     $('#outra', tela)?.addEventListener('click', () => { lembrarNaEntrada(null); dispatchEvent(new HashChangeEvent('hashchange')); });
@@ -286,6 +307,7 @@ function iniciar(tela, id, modo) {
     else if (b.id === 'confirmar') confirmarResposta();
     else if (b.id === 'seguir') avancar();
     else if (b.id === 'chute') chutar(b);
+    else if (b.id === 'flash') abrirFlash($('#flashcard', corpo), itens[sessao.itens.length - 1].questao, feito.p);
     else if (b.id === 'mostrar') {
       $('#resp', corpo).innerHTML = `<div class="ret"><div class="cartao">${esc(itens[sessao.itens.length].erro.verso || 'Sem resposta anotada.')}</div><div class="linha"><button class="bt pri" id="lembrei">Lembrei</button><button class="bt" id="esqueci">Esqueci</button></div></div>`;
       $('#lembrei', corpo).focus();
@@ -313,6 +335,7 @@ function iniciar(tela, id, modo) {
   try {
     salvarRascunho();
     adiantar(itens.map((i) => i.questao));
+    adiantarEssencial(itens.map((i) => i.questao));
     perguntar();
   } catch (e) { desmontar(); throw e; }
   return desmontar;

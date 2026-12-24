@@ -14,7 +14,7 @@ function daSessao(s) {
   const nome = s.tipo === 'prova' ? nomeDaProva(s) : s.tipo === 'lista' ? `Lista: ${nomeDe(s.itens[0]?.a)}` : s.origem === 'refazer' ? 'Pendentes refeitas' : s.tipo === 'ronda' ? 'Ronda' : `Visita: ${nomeDe(s.itens[0]?.a)}`;
   return { colecao: 'sessoes', tipo: s.tipo, id: s.id, t: s.inicio, icone: s.tipo === 'prova' ? 'prova' : s.tipo === 'ronda' ? 'ronda' : s.tipo === 'lista' ? 'registrar' : 'ala', nome, sobre: `Acertou ${certas} de ${s.itens.length}, ${s.tipo === 'lista' && s.origem ? `${s.origem}, ` : ''}${dia(s.inicio)}` };
 }
-const doErro = (e) => ({ colecao: 'erros', id: e.id, t: e.ts, icone: 'registrar', nome: `Erro: ${nomeDe(e.a)}`, sobre: `${e.frente.slice(0, 90)}${e.frente.length > 90 ? '…' : ''}`, quando: dia(e.ts) });
+const doErro = (e) => ({ colecao: 'erros', id: e.id, t: e.ts, icone: 'registrar', nome: `${e.q ? 'Flashcard' : 'Erro'}: ${nomeDe(e.a)}`, sobre: `${e.frente.slice(0, 90)}${e.frente.length > 90 ? '…' : ''}`, quando: dia(e.ts) });
 
 // Formatar data e hora custa caro: ordena os registros crus e só escreve os `n` que vão aparecer.
 const sessoes = (quais) => base.dep.sessoes.filter(quais).map((s) => ({ t: s.inicio, linha: () => daSessao(s) }));

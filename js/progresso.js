@@ -72,6 +72,13 @@ export function quantasRefazer() {
   return pendentes(banco, base.dep.sessoes).length;
 }
 
+/** O que o banco tem de um assunto, ou de um subtema dele: total, ainda não vistas e quantas são do Enem. */
+export function acervo(id, sub) {
+  const vistas = base.pacientes.get(id)?.itens ?? {};
+  const l = base.questoes.filter((q) => q.assunto === id && (!sub || q.sub === sub));
+  return { total: l.length, novas: l.filter((q) => !vistas[q.id]).length, enem: l.filter((q) => q.enem).length };
+}
+
 const conta = (l) => ({ n: l.length, c: l.filter((i) => i.ok).length });
 /** Últimas quatro semanas da matéria (a mais antiga primeiro), o total delas e o das quatro anteriores. */
 export function semanas(lista, materia) {

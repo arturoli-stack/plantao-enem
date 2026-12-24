@@ -6,6 +6,8 @@ import { vistas, tempoPorExtenso } from '../modelos.js';
 import { capa } from './capa.js';
 import { alternativas, enunciado, corrigir, pintar, escolher, cortar, daTecla } from './atendimento.js';
 import { adiantar, figuras } from '../figuras.js';
+import { essencial } from '../essencial.js';
+import { abrirFlash, botaoFlash } from '../flashcard.js';
 import { linhaSalvo, marcarChute, botaoChute } from '../progresso.js';
 import { TIPOS_ERRO } from './paciente.js';
 import { $, $$, esc, fmt, erroComum, ic, pct, novoId, confirmar, avisar, semTela, semQuestoes, entrar, trocarTela, mostrador, irAoTitulo, daEntrada, lembrarNaEntrada } from '../util.js';
@@ -251,16 +253,19 @@ function resultado(tela, st, s, voltar, inicial) {
     const vez = falhas.indexOf(n) + 1;
     return `<div class="linha pulo"><button type="button" class="bt" id="errada-ant" aria-label="Errada anterior" data-ir="${antes}" ${antes == null ? 'disabled' : ''}>Anterior</button><button type="button" class="bt" id="errada-seg" data-ir="${depois}" ${depois == null ? 'disabled' : ''}>Próxima errada</button>${vez ? `<span class="sec pq">${vez} de ${falhas.length}</span>` : ''}</div>`;
   }
+  let vista = 0; // a questão aberta na correção
   const ver = (n) => {
     lembrarNaEntrada({ prova: s.id, n });
+    vista = n;
     const i = st.itens[n];
     const v = $('#ver', tela);
     $$('.mapa button', tela).forEach((b, k) => b.classList.toggle('aqui', k === n));
     if (!i.questao) { v.innerHTML = '<p class="sec" style="margin-top:24px">Esta questão saiu do banco.</p>' + pulo(n); return; }
     const motivo = s.itens[n].motivo;
-    v.innerHTML = `<p class="sec pq" style="margin:24px 0 12px">Questão ${n + 1}, ${esc(assunto(i.questao.assunto).nome)}${i.branco ? ', em branco' : ''}</p>${enunciado(i.questao)}<div class="alts" style="max-width:760px">${alternativas(i.questao, i.ordem)}</div><div class="ret"><p>${fmt(i.questao.explicacao)}</p>${erroComum(i.questao.armadilha)}</div>${!s.itens[n].ok && !i.branco && i.r == null ? '<p class="sec pq" style="margin-top:16px">Sua resposta não foi salva nesta prova.</p>' : ''}${!s.itens[n].ok && !i.branco ? `<fieldset class="motivo"><legend>Por que você errou esta?</legend><div class="tipos">${Object.entries(TIPOS_ERRO).map(([k, t]) => `<label for="mo-${k}"><input type="radio" name="motivo" id="mo-${k}" value="${k}" data-n="${n}" ${k === motivo ? 'checked' : ''}><span>${ic(k)}${t}</span></label>`).join('')}</div><button type="button" class="bt nu" id="limpar" data-n="${n}" ${motivo ? '' : 'hidden'}>Limpar</button></fieldset>` : ''}${s.itens[n].ok ? `<div class="linha" style="margin-top:16px" data-chute="${n}">${botaoChute(s.itens[n].chute)}</div>` : ''}${pulo(n)}`;
+    v.innerHTML = `<p class="sec pq" style="margin:24px 0 12px">Questão ${n + 1}, ${esc(assunto(i.questao.assunto).nome)}${i.branco ? ', em branco' : ''}</p>${enunciado(i.questao)}<div class="alts" style="max-width:760px">${alternativas(i.questao, i.ordem)}</div><div class="ret"><p>${fmt(i.questao.explicacao)}</p>${erroComum(i.questao.armadilha)}${s.itens[n].ok ? '' : `<div class="linha">${botaoFlash()}</div>`}</div><div id="flashcard"></div><div id="essencial"></div>${!s.itens[n].ok && !i.branco && i.r == null ? '<p class="sec pq" style="margin-top:16px">Sua resposta não foi salva nesta prova.</p>' : ''}${!s.itens[n].ok && !i.branco ? `<fieldset class="motivo"><legend>Por que você errou esta?</legend><div class="tipos">${Object.entries(TIPOS_ERRO).map(([k, t]) => `<label for="mo-${k}"><input type="radio" name="motivo" id="mo-${k}" value="${k}" data-n="${n}" ${k === motivo ? 'checked' : ''}><span>${ic(k)}${t}</span></label>`).join('')}</div><button type="button" class="bt nu" id="limpar" data-n="${n}" ${motivo ? '' : 'hidden'}>Limpar</button></fieldset>` : ''}${s.itens[n].ok ? `<div class="linha" style="margin-top:16px" data-chute="${n}">${botaoChute(s.itens[n].chute)}</div>` : ''}${pulo(n)}`;
     figuras(v);
     corrigir(v, i.questao, i.r);
+    essencial($('#essencial', v), i.questao);
   };
   $('.mapa', tela).addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) ver(+b.dataset.n); });
   $('.revisar', tela)?.addEventListener('click', (e) => {
@@ -298,6 +303,7 @@ function resultado(tela, st, s, voltar, inicial) {
       return;
     }
     const b = e.target.closest('#limpar');
+    if (e.target.closest('#flash')) { const i = st.itens[vista]; abrirFlash($('#flashcard', tela), i.questao, i.r); return; }
     const c = e.target.closest('#chute');
     if (c) {
       const n = +c.parentElement.dataset.chute;

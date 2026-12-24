@@ -164,7 +164,7 @@ function eventosPorAssunto({ sessoes, erros, assuntos } = {}, agora) {
   }
 
   for (const e of semRepetir(erros)) {
-    if (!finito(e.ts) || !texto(e.a)) continue;
+    if (!finito(e.ts) || !texto(e.a) || e.q) continue; // flashcard de uma questão daqui: o erro já contou na sessão
     mapa.get(e.a)?.push({ ts: e.ts, chave: `e:${e.id}`, peso: PESO_ERRO[e.tipo ?? "conteudo"] ?? PESO_ERRO.conteudo });
   }
 

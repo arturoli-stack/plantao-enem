@@ -3,10 +3,11 @@ import { base, todos, assunto, atendivel, conteudo } from '../base.js';
 import { prancha } from '../prancha.js';
 import { estado, curva, historico } from '../nucleo/memoria.js';
 import { botaoExcluir, avisarComVolta } from '../registros.js';
-import { lamina, partida, questoesDe, quandoVolta, sequencia } from '../progresso.js';
+import { acervo, lamina, partida, questoesDe, quandoVolta, sequencia } from '../progresso.js';
 import { LABS } from '../labs/index.js';
 import { NOME_ESTADO } from './ala.js';
-import { $, esc, ic, pct, pctVida, quando, plural, confirmar, avisar, DIA, dataCurta } from '../util.js';
+import { tamanhos } from './atendimento.js';
+import { $, $$, esc, ic, pct, pctVida, quando, plural, confirmar, avisar, DIA, dataCurta } from '../util.js';
 
 export const TIPOS_ERRO = { conteudo: 'Não sabia o conteúdo', interpretacao: 'Interpretei errado', conta: 'Conta ou atenção', tempo: 'Faltou tempo', duvida: 'Fiquei entre duas' };
 
@@ -74,7 +75,8 @@ export function paciente(tela, id) {
     <div class="rumo"><a class="voltar" href="#ala">${ic('voltar')}Ala</a>${trocar(id)}</div>
     <div class="dizeres"><h1>${esc(a.nome)}</h1><p class="materia-nome">${MATERIAS[a.materia]}</p>${NO_ENEM[id] ? `<p class="sec pq no-enem">${plural(NO_ENEM[id], 'questão', 'questões')} nos últimos 5 Enem</p>` : ''}
       ${p.admitido ? `<dl class="dados"><div><dd>${pctVida(p.vida)}</dd><dt>${NOME_ESTADO[estado(p.vida, true)]}</dt></div><div><dd>${quando(p.ultima)}</dd><dt>último contato</dt></div><div><dd>${quandoVolta(p)}</dd><dt>próxima visita</dt></div></dl>` : '<p class="espera">Na sala de espera.</p>'}${partida(id) ? `<p class="sec pq partida">Antes do Plantão: ${pct(partida(id).c / partida(id).n)} em ${plural(partida(id).n, 'questão', 'questões')}${partida(id).fonte ? ` (${esc(partida(id).fonte)})` : ''}.</p>` : ''}
-      <div class="linha">${pode ? `<a class="bt pri" href="#visita-${id}">Atender</a>` : ''}<a class="bt" href="#registrar-${id}">${ic('registrar')}Registrar erro</a>${proprio ? `<button class="bt nu" id="alta">${ic('lixo')}Remover</button>` : ''}</div>
+      <div class="linha">${pode ? `<a class="bt pri" id="atender" href="#visita-${id}">Atender</a>` : ''}<a class="bt" href="#registrar-${id}">${ic('registrar')}Registrar erro</a>${proprio ? `<button class="bt nu" id="alta">${ic('lixo')}Remover</button>` : ''}</div>
+      ${proprio ? '' : '<div class="acervo" id="acervo"></div>'}
       ${pode ? '' : '<p class="sec pq" style="margin-top:16px">Este paciente é atendido com os erros que você registrar nele.</p>'}
     </div>
     <div class="quadro"><div id="grande"></div>${proprio ? '' : '<p class="sec pq chave-anel" aria-hidden="true"><i class="ok"></i>certa<i class="errou"></i>errada<i></i>não vista<span>Toque num subtema para praticar só ele.</span></p>'}</div>
@@ -82,13 +84,28 @@ export function paciente(tela, id) {
   ${p.admitido ? `<section class="faixa"><div class="cab"><h2>Vida</h2><p class="sec pq">${contagem(p)}</p></div>${origemDaVida(p, id)}<div class="curva" id="curva"></div><p class="sec pq" style="margin-top:12px">Cada ponto é um registro: visita, ronda, prova, lista ou erro. O tracejado é a previsão.</p></section>` : ''}
   ${LABS[id] ? `<section class="faixa"><div class="cab"><h2>${esc(LABS[id].titulo)}</h2></div><div class="palco"><div id="lab"></div></div></section>` : ''}
   <section class="faixa" id="lamina" ${proprio ? 'hidden' : ''}></section>
-  <section class="faixa" ${erros.length ? '' : 'hidden'}><div class="cab"><h2>Erros registrados</h2></div><div id="erros">${erros.map((e) => `<div class="erro"><div><p>${esc(e.frente)}</p><p class="sec">${esc(e.verso)}</p><p class="sec pq">${esc(TIPOS_ERRO[e.tipo] ?? '')}${e.origem ? `, ${esc(e.origem)}` : ''}, ${quando(e.ts)}</p></div><div class="linha" style="gap:0"><button class="icb" data-arq="${esc(e.id)}" aria-label="Arquivar este erro" title="Já aprendi: não perguntar mais">${ic('arquivo')}</button>${botaoExcluir('erros', e.id, `Erro: ${a.nome}`)}</div></div>`).join('')}</div></section></div>`;
+  <section class="faixa" ${erros.length ? '' : 'hidden'}><div class="cab"><h2>Erros registrados</h2></div><div id="erros">${erros.map((e) => `<div class="erro"><div><p>${esc(e.frente)}</p><p class="sec">${esc(e.verso)}</p><p class="sec pq">${e.q ? 'Flashcard' : esc(TIPOS_ERRO[e.tipo] ?? '')}${e.origem ? `, ${esc(e.origem)}` : ''}, ${quando(e.ts)}</p></div><div class="linha" style="gap:0"><button class="icb" data-arq="${esc(e.id)}" aria-label="Arquivar este erro" title="Já aprendi: não perguntar mais">${ic('arquivo')}</button>${botaoExcluir('erros', e.id, `Erro: ${a.nome}`)}</div></div>`).join('')}</div></section></div>`;
 
   const desenho = prancha($('#grande', tela), id);
   const caixa = $('#curva', tela);
   const obs = caixa && new ResizeObserver(() => desenharCurva(caixa, p, id));
   obs?.observe(caixa);
   let fechado = false;
+  // Quantas questões há aqui, e quantas fazer de uma vez.
+  function mostrarAcervo() {
+    const { total, novas, enem } = acervo(id);
+    const opcoes = tamanhos(total);
+    $('#acervo', tela).innerHTML = `<p id="quantas">Quantas questões agora</p><div class="tempo" role="group" aria-labelledby="quantas">${opcoes.map((n, i) => `<button type="button" data-quantas="${n}" aria-pressed="${i === 0}">${n === total ? 'Todas' : n}</button>`).join('')}</div>
+      <p class="sec pq">${plural(total, 'questão', 'questões')} neste assunto, ${enem} do Enem. ${novas === total ? 'Nenhuma vista ainda' : novas ? `Faltam ${novas} que você não viu` : 'Você já viu todas'}.</p>`;
+  }
+  $('#acervo', tela)?.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-quantas]');
+    if (!b) return;
+    $$('[data-quantas]', tela).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    const n = +b.dataset.quantas;
+    $('#atender', tela).href = n === 5 ? `#visita-${id}` : `#visita-${id}=${n}`;
+    $('#atender', tela).textContent = n === 5 ? 'Atender' : `Atender com ${n}`;
+  });
   $('#troca', tela).addEventListener('change', (e) => { location.hash = `p-${e.target.value}`; });
   const fecharLab = LABS[id]?.montar($('#lab', tela));
   if (!proprio) {
@@ -96,6 +113,7 @@ export function paciente(tela, id) {
       if (fechado) return;
       $('#lamina', tela).innerHTML = lamina(id);
       desenho.marcar();
+      mostrarAcervo();
     }).catch(() => avisar('O resumo não carregou. Recarregue a página.'));
   }
   tela.firstElementChild.addEventListener('click', async (e) => {

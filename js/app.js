@@ -1,14 +1,16 @@
 import { base, assunto, conteudo, recalcular } from './base.js';
 import { ligarExclusao } from './registros.js';
+import { ligarFila } from './flashcard.js';
 import { porEmDia, lerAtendimento, vigente, encerrarAtendimento, emOutroAparelho } from './rascunhos.js';
 import { abrir } from './nucleo/dados.js';
 import { ala } from './telas/ala.js';
 import { paciente } from './telas/paciente.js';
-import { atendimento, refazerErradas, treino } from './telas/atendimento.js';
+import { atendimento, refazerErradas, treino, listaDoAssunto } from './telas/atendimento.js';
 import { prova } from './telas/prova.js';
 import { mapa, situacao } from './telas/mapa.js';
 import { registrar, novo } from './telas/registrar.js';
 import { lista } from './telas/lista.js';
+import { guia } from './telas/guia.js';
 import { acertarSalvo, feitasHoje, meta } from './progresso.js';
 import { $, $$, ic, avisar, semTela, semMovimento, trocarTela, cancelarTroca, emTroca, inicioDoDia, daEntrada, lembrarNaEntrada } from './util.js';
 
@@ -16,6 +18,7 @@ const tela = $('#tela');
 const ROTAS = [
   [/^p-(.+)$/, paciente, 'ala'],
   [/^visita-([^~]+)~(\d+)$/, treino],
+  [/^visita-([^=]+)=(\d+)$/, listaDoAssunto],
   [/^visita-(.+)$/, atendimento],
   [/^ronda$/, atendimento],
   [/^refazer$/, refazerErradas],
@@ -24,6 +27,7 @@ const ROTAS = [
   [/^registrar(?:-(.+))?$/, registrar, 'registrar'],
   [/^lista(?:-(.+))?$/, lista, 'registrar'],
   [/^novo$/, novo, 'ala'],
+  [/^guia(?:-(.+))?$/, guia, 'guia'],
 ];
 const MENU = { ala: 'Ala', prova: 'Prova', mapa: 'Mapa', registrar: 'Registrar erro' };
 // Telas que mostram dados e podem ser refeitas quando chega algo de outro aparelho.
@@ -57,6 +61,7 @@ function cursor() {
 }
 function marcarMenu(secao) {
   $$('#nav a').forEach((a) => { if (a.dataset.secao === secao) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  $('.ajuda').toggleAttribute('aria-current', secao === 'guia');
   cursor();
 }
 new ResizeObserver(cursor).observe($('#nav'));
@@ -99,7 +104,7 @@ function rota() {
   const [padrao, montarTela, secao] = ROTAS.find(([r]) => r.test(h)) ?? [null, ala, 'ala'];
   // No Mapa o que vem depois do hífen é a aba, não um paciente.
   const [, id, parte] = montarTela === mapa ? [h, undefined, padrao.exec(h)[1]] : padrao?.exec(h) ?? [];
-  return { h, montarTela, secao, id, parte, fundo: [atendimento, refazerErradas, treino].includes(montarTela) ? 2 : montarTela === paciente || montarTela === novo ? 1 : 0 };
+  return { h, montarTela, secao, id, parte, fundo: [atendimento, refazerErradas, treino, listaDoAssunto].includes(montarTela) ? 2 : montarTela === paciente || montarTela === novo ? 1 : 0 };
 }
 function direcao(de, para) {
   if (!de || de.fundo !== para.fundo) return !de || para.fundo > de.fundo ? 'fundo' : 'volta';
@@ -123,8 +128,8 @@ function ir() {
   const para = rota();
   // Mesmo endereço numa tela de dados: algo mudou nela, não é uma ida a outro lugar.
   if (de?.h === para.h && VIVAS.includes(atual)) { refazer(); return; }
-  // Trocar de aba no Mapa é imediato, e o foco fica na aba.
-  if (de?.montarTela === mapa && para.montarTela === mapa) { navegar(); $(`#tela a[href="#${CSS.escape(para.h)}"]`)?.focus({ preventScroll: true }); return; }
+  // Trocar de aba no Mapa e no guia é imediato, e o foco fica na aba.
+  if (de?.montarTela === para.montarTela && [mapa, guia].includes(para.montarTela)) { navegar(); $(`#tela a[href="#${CSS.escape(para.h)}"]`)?.focus({ preventScroll: true }); return; }
   const id = para.id ?? de?.id;
   trocarTela(() => navegar(), { tipo: direcao(de, para), antes: desenhoDe(id), depois: () => desenhoDe(id), esperar: conteudo });
 }
@@ -244,6 +249,7 @@ try {
   base.dep.ao('modo', verDeFora);
   conteudo().then(verDeFora, () => {}); // só com as questões se sabe quais provas dá para continuar
   ligarExclusao(refazer);
+  ligarFila();
   history.scrollRestoration = 'manual';
   tela.addEventListener('click', (e) => { tocado = e.target.closest('a')?.querySelector('[data-org]') ?? null; }, true);
   addEventListener('hashchange', ir);
